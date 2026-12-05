@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
 import { useMyResponses } from "@/hooks/use-responses";
+import { Badge } from "@/components/ui/badge";
 
 export function MyResponses() {
   const { data: responses, isPending, isError } = useMyResponses();
 
   return (
-    <DashboardFrame description="Check the status of claims and found matches you sent." title="My responses">
+    <DashboardFrame title="My responses">
       {isPending ? (
         <p aria-live="polite" className="py-16 text-center text-slate-500">Loading your responses...</p>
       ) : isError ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800">Your responses could not be loaded. Please try again.</p>
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">Your responses could not be loaded. Please try again.</p>
       ) : responses.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
           You have not sent a response yet.
@@ -30,13 +31,13 @@ export function MyResponses() {
                     {response.responseType === "CLAIM" ? "Claim" : "Found match"} · {response.item.type.toLowerCase()}
                   </p>
                 </div>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  response.status === "ACCEPTED" ? "bg-teal-50 text-teal-900" :
-                  response.status === "REJECTED" ? "bg-slate-100 text-slate-700" :
-                  "bg-amber-50 text-amber-800"
-                }`}>
+                <Badge className={
+                  response.status === "ACCEPTED" ? "bg-teal-50 text-teal-900 hover:bg-teal-50" :
+                  response.status === "REJECTED" ? "bg-slate-100 text-slate-700 hover:bg-slate-100" :
+                  "bg-amber-50 text-amber-800 hover:bg-amber-50"
+                } variant="secondary">
                   {response.status.toLowerCase()}
-                </span>
+                </Badge>
               </div>
               <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{response.message}</p>
               <time className="mt-3 block text-xs text-slate-500" dateTime={response.createdAt}>

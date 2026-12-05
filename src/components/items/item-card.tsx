@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ImageIcon, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { PublicItem } from "@/services/api/item.api";
 
@@ -16,9 +17,9 @@ const categoryLabels: Record<PublicItem["category"], string> = {
 
 export function ItemCard({ item }: { item: PublicItem }) {
   return (
-    <article className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-teal-700/40 hover:shadow-md">
+    <article className="group overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-sm">
       <Link aria-label={`View ${item.title}`} href={`/items/${item.id}`}>
-        <div className="flex aspect-[4/3] items-center justify-center bg-[#f0f3f1]">
+        <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-100">
           {item.imageUrls[0] ? (
             // External image URLs are user-provided and not configured in next/image yet.
             // eslint-disable-next-line @next/next/no-img-element
@@ -29,13 +30,13 @@ export function ItemCard({ item }: { item: PublicItem }) {
               src={item.imageUrls[0]}
             />
           ) : (
-            <div className="text-center text-slate-400">
-              <span aria-hidden="true" className="text-4xl">□</span>
-              <p className="mt-2 text-sm">No image available</p>
+            <div className="flex flex-col items-center gap-2 text-slate-400">
+              <ImageIcon aria-hidden="true" className="size-8 stroke-[1.4]" />
+              <p className="text-xs">No photo</p>
             </div>
           )}
         </div>
-        <div className="p-5">
+        <div className="p-4">
           <div className="flex items-center justify-between gap-3">
             <Badge
               className={item.type === "LOST" ? "bg-amber-50 text-amber-800 hover:bg-amber-50" : "bg-teal-50 text-teal-900 hover:bg-teal-50"}
@@ -47,14 +48,17 @@ export function ItemCard({ item }: { item: PublicItem }) {
               {categoryLabels[item.category]}
             </span>
           </div>
-          <h3 className="mt-4 line-clamp-1 text-lg font-semibold text-slate-900 group-hover:text-teal-900">
+          <h3 className="mt-3 line-clamp-1 text-base font-semibold text-slate-900 group-hover:text-teal-900">
             {item.title}
           </h3>
-          <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">
+          <p className="mt-1.5 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">
             {item.description}
           </p>
-          <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
-            <span className="line-clamp-1">{item.location}</span>
+          <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="line-clamp-1">{item.location}</span>
+            </span>
             <time dateTime={item.occurredAt}>
               {new Intl.DateTimeFormat("en", {
                 month: "short",

@@ -18,6 +18,14 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Search } from "lucide-react";
 import { useItems } from "@/hooks/use-items";
 import { itemSearchFormSchema } from "@/lib/validations/forms";
 import type { ItemQuery } from "@/lib/validations/item-query";
@@ -70,15 +78,15 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 sm:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Link className="text-sm font-medium text-teal-800 hover:underline" href="/">
               Home
             </Link>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               Browse campus items
             </h1>
-            <p className="mt-2 text-slate-600">
+            <p className="mt-1.5 text-sm text-slate-600">
               Search recent lost and found reports from your campus community.
             </p>
           </div>
@@ -87,7 +95,7 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
           </p>
         </div>
 
-        <section aria-label="Search and filters" className="mt-8 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section aria-label="Search and filters" className="mt-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
           <Form {...form}>
             <form className="grid gap-3 sm:grid-cols-[1fr_auto]" onSubmit={form.handleSubmit(applySearch)}>
               <FormField
@@ -109,9 +117,10 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
                 )}
               />
               <Button
-                className="h-10 rounded-lg bg-teal-800 px-5 text-sm font-semibold text-white hover:bg-teal-900"
+                className="h-10 px-4"
                 type="submit"
               >
+                <Search aria-hidden="true" />
                 Search
               </Button>
               <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
@@ -121,20 +130,24 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Type</FormLabel>
-                      <FormControl>
-                        <select
-                          className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                          {...field}
-                          onChange={(event) => {
-                            field.onChange(event);
-                            setPage(1);
-                          }}
-                        >
-                          <option value="">Lost and found</option>
-                          <option value="LOST">Lost</option>
-                          <option value="FOUND">Found</option>
-                        </select>
-                      </FormControl>
+                      <Select
+                        onValueChange={(value) => {
+                          field.onChange(value === "ALL" ? "" : value);
+                          setPage(1);
+                        }}
+                        value={field.value || "ALL"}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10 w-full bg-white">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent align="start">
+                          <SelectItem value="ALL">Lost and found</SelectItem>
+                          <SelectItem value="LOST">Lost</SelectItem>
+                          <SelectItem value="FOUND">Found</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </FormItem>
                   )}
                 />
@@ -144,20 +157,24 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Category</FormLabel>
-                      <FormControl>
-                        <select
-                          className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                          {...field}
-                          onChange={(event) => {
-                            field.onChange(event);
-                            setPage(1);
-                          }}
-                        >
+                      <Select
+                        onValueChange={(value) => {
+                          field.onChange(value === "ALL" ? "" : value);
+                          setPage(1);
+                        }}
+                        value={field.value || "ALL"}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10 w-full bg-white">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent align="start">
                           {categories.map(([value, label]) => (
-                            <option key={value} value={value}>{label}</option>
+                            <SelectItem key={value || "all"} value={value || "ALL"}>{label}</SelectItem>
                           ))}
-                        </select>
-                      </FormControl>
+                        </SelectContent>
+                      </Select>
                     </FormItem>
                   )}
                 />
@@ -167,21 +184,25 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Status</FormLabel>
-                      <FormControl>
-                        <select
-                          className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-                          {...field}
-                          onChange={(event) => {
-                            field.onChange(event);
-                            setPage(1);
-                          }}
-                        >
-                          <option value="OPEN">Open</option>
-                          <option value="RESOLVED">Resolved</option>
-                          <option value="CLOSED">Closed</option>
-                          <option value="">All statuses</option>
-                        </select>
-                      </FormControl>
+                      <Select
+                        onValueChange={(value) => {
+                          field.onChange(value === "ALL" ? "" : value);
+                          setPage(1);
+                        }}
+                        value={field.value || "ALL"}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="h-10 w-full bg-white">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent align="start">
+                          <SelectItem value="OPEN">Open</SelectItem>
+                          <SelectItem value="RESOLVED">Resolved</SelectItem>
+                          <SelectItem value="CLOSED">Closed</SelectItem>
+                          <SelectItem value="ALL">All statuses</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </FormItem>
                   )}
                 />
@@ -191,15 +212,15 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
         </section>
 
         {isPending ? (
-          <p aria-live="polite" className="py-20 text-center text-slate-500">
+          <p aria-live="polite" className="py-16 text-center text-sm text-slate-500">
             Loading items...
           </p>
         ) : isError ? (
-          <p role="alert" className="mt-8 rounded-lg bg-red-50 p-4 text-sm text-red-800">
+          <p role="alert" className="mt-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
             {error instanceof Error ? error.message : "Could not load items. Please try again."}
           </p>
         ) : data.items.length === 0 ? (
-          <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+          <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
             <h2 className="font-semibold text-slate-900">No matching items</h2>
             <p className="mt-2 text-sm text-slate-600">
               Try different search words or broaden your filters.
@@ -211,26 +232,28 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
               {data.items.map((item) => <ItemCard item={item} key={item.id} />)}
             </div>
             {data.pagination.totalPages > 1 && (
-              <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-4">
-                <button
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+              <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-3">
+                <Button
+                  className="h-9"
                   disabled={page <= 1}
                   onClick={() => setPage((current) => current - 1)}
                   type="button"
+                  variant="outline"
                 >
                   Previous
-                </button>
+                </Button>
                 <span aria-live="polite" className="text-sm text-slate-600">
                   Page {data.pagination.page} of {data.pagination.totalPages}
                 </span>
-                <button
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                <Button
+                  className="h-9"
                   disabled={page >= data.pagination.totalPages}
                   onClick={() => setPage((current) => current + 1)}
                   type="button"
+                  variant="outline"
                 >
                   Next
-                </button>
+                </Button>
               </nav>
             )}
           </>

@@ -61,17 +61,18 @@ export function ResponseForm({
   }
 
   if (status === "loading") {
-    return <p className="mt-4 text-sm text-slate-500">Checking your sign-in...</p>;
+    return <p aria-live="polite" className="mt-4 text-sm text-slate-500">Checking your sign-in…</p>;
   }
 
   if (!session?.user?.id) {
     return (
-      <Link
-        className="mt-4 inline-flex rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-900"
-        href={`/login?callbackUrl=${encodeURIComponent(`/items/${itemId}`)}`}
+      <Button
+        className="mt-4"
+        nativeButton={false}
+        render={<Link href={`/login?callbackUrl=${encodeURIComponent(`/items/${itemId}`)}`} />}
       >
         {itemType === "FOUND" ? "Claim this item" : "I found this item"}
-      </Link>
+      </Button>
     );
   }
 
@@ -85,7 +86,7 @@ export function ResponseForm({
 
   if (sent) {
     return (
-      <p role="status" className="mt-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-900">
+      <p role="status" className="mt-4 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">
         Your response was sent. The person who posted this item can review it.
       </p>
     );
@@ -126,9 +127,9 @@ export function ResponseForm({
             </FormItem>
           )}
         />
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <Button
-          className="h-10 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-white hover:bg-teal-900"
+          className="h-10 px-4"
           disabled={mutation.isPending}
           type="submit"
         >
