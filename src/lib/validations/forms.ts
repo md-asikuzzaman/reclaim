@@ -86,5 +86,8 @@ export const adminItemFilterSchema = z.object({
   status: z.enum(["", "OPEN", "RESOLVED", "CLOSED"]),
 });
 
+export const responseFormSchema = responseInputSchema.extend({
+  proofDetails: z.string().trim().max(1000).optional(),
+});
+
 export { loginSchema as loginFormSchema, profileUpdateSchema as profileFormSchema };
-export { responseInputSchema as responseFormSchema };

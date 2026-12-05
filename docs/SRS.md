@@ -7,7 +7,7 @@ ReClaim is a university lost-and-found portal. It lets campus members post lost 
 ## 2. User classes
 
 - **USER:** register, sign in, manage their own item posts, submit responses, review responses received on their posts, and update their profile.
-- **ADMIN:** view system statistics, search users and items, deactivate/reactivate accounts, and remove inappropriate posts.
+- **ADMIN:** view system statistics, search users and items, deactivate/reactivate accounts, and remove inappropriate posts. Admins cannot create item posts through the app.
 - **Visitor:** browse and search public posts and item details without signing in.
 
 ## 3. Functional requirements
@@ -16,7 +16,7 @@ ReClaim is a university lost-and-found portal. It lets campus members post lost 
 2. Credentials login rejects invalid credentials and inactive users. Logout clears the Auth.js session.
 3. Server APIs resolve the authenticated user from the session and database; client-submitted user IDs and roles are not trusted.
 4. Visitors can search, filter, paginate, and view item posts.
-5. Authenticated users can create, edit, and delete their own item posts.
+5. Users can create, edit, and delete their own item posts. Administrators cannot create item posts through the app.
 6. Item uploads accept at most three JPEG, PNG, or WEBP images of at most 5 MB each. The server uploads files to Cloudinary and stores only secure URLs in MongoDB.
 7. A FOUND item accepts CLAIM responses; a LOST item accepts FOUND_MATCH responses.
 8. A user cannot respond to their own post, respond twice to the same item, or respond to a resolved/closed item.

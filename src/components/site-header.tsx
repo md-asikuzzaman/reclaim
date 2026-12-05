@@ -21,6 +21,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isAuthenticated = status === "authenticated";
+  const canCreateItem = isAuthenticated && session?.user?.role !== "ADMIN";
   const workspaceHref = session?.user?.role === "ADMIN" ? "/admin" : "/dashboard";
   const workspaceLabel = session?.user?.role === "ADMIN" ? "Admin" : "Dashboard";
 
@@ -70,10 +71,12 @@ export function SiteHeader() {
         <div className="hidden items-center gap-2 md:flex">
           {isAuthenticated ? (
             <>
-              <Button nativeButton={false} render={<Link href="/items/new" />} size="sm">
-                <Plus aria-hidden="true" />
-                Post an item
-              </Button>
+              {canCreateItem && (
+                <Button nativeButton={false} render={<Link href="/items/new" />} size="sm">
+                  <Plus aria-hidden="true" />
+                  Post an item
+                </Button>
+              )}
               <Button
                 className="border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 hover:text-red-800"
                 disabled={logout.isPending}
@@ -96,7 +99,7 @@ export function SiteHeader() {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
-          {isAuthenticated && (
+          {canCreateItem && (
             <Button
               aria-label="Post an item"
               nativeButton={false}
@@ -132,7 +135,7 @@ export function SiteHeader() {
                     {navigationLink("/register", "Create account", true)}
                   </>
                 )}
-                {isAuthenticated && (
+                {canCreateItem && (
                   <>
                     <Link
                       className="flex h-11 items-center rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"

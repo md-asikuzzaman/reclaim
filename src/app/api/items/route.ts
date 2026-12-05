@@ -1,4 +1,4 @@
-import { apiSuccess, handleApiError } from "@/lib/api-response";
+import { ApiError, apiSuccess, handleApiError } from "@/lib/api-response";
 import { requireCurrentUser } from "@/lib/current-user";
 import { itemInputSchema } from "@/lib/validations/item";
 import { itemQuerySchema } from "@/lib/validations/item-query";
@@ -25,6 +25,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const user = await requireCurrentUser();
+    if (user.role === "ADMIN") {
+      throw new ApiError("You do not have permission to do that.", 403, "FORBIDDEN");
+    }
+
     const formData = await request.formData();
     const input = itemInputSchema.parse({
       title: formData.get("title"),
