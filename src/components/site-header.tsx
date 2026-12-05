@@ -32,6 +32,12 @@ export function SiteHeader() {
                   Dashboard
                 </Link>
               )}
+              <Link
+                className="rounded-lg bg-teal-800 px-3 py-2 text-white transition hover:bg-teal-900"
+                href="/items/new"
+              >
+                Post an item
+              </Link>
               <button
                 className="rounded-lg border border-slate-300 px-3 py-2 transition hover:border-slate-500 disabled:opacity-60"
                 disabled={logout.isPending}

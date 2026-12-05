@@ -1,8 +1,14 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ItemQuery } from "@/lib/validations/item-query";
-import { getItem, getItems } from "@/services/api/item.api";
+import {
+  createItem,
+  deleteItem,
+  getItem,
+  getItems,
+  updateItem,
+} from "@/services/api/item.api";
 
 export const itemKeys = {
   all: ["items"] as const,
@@ -24,5 +30,38 @@ export function useItem(id: string) {
     queryKey: itemKeys.detail(id),
     queryFn: () => getItem(id),
     enabled: Boolean(id) && typeof window !== "undefined",
+  });
+}
+
+export function useCreateItem() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (formData: FormData) => createItem(formData),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: itemKeys.all });
+    },
+  });
+}
+
+export function useUpdateItem() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, formData }: { id: string; formData: FormData }) =>
+      updateItem(id, formData),
+    onSuccess: async (item) => {
+      queryClient.setQueryData(itemKeys.detail(item.id), item);
+      await queryClient.invalidateQueries({ queryKey: itemKeys.all });
+    },
+  });
+}
+
+export function useDeleteItem() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteItem(id),
+    onSuccess: async (_result, id) => {
+      queryClient.removeQueries({ queryKey: itemKeys.detail(id) });
+      await queryClient.invalidateQueries({ queryKey: itemKeys.all });
+    },
   });
 }

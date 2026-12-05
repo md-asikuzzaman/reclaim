@@ -48,3 +48,26 @@ export async function getItem(id: string) {
   const response = await fetch(`/api/items/${encodeURIComponent(id)}`);
   return parseApiResponse<PublicItem>(response);
 }
+
+export async function createItem(formData: FormData) {
+  const response = await fetch("/api/items", {
+    method: "POST",
+    body: formData,
+  });
+  return parseApiResponse<PublicItem>(response);
+}
+
+export async function updateItem(id: string, formData: FormData) {
+  const response = await fetch(`/api/items/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: formData,
+  });
+  return parseApiResponse<PublicItem>(response);
+}
+
+export async function deleteItem(id: string) {
+  const response = await fetch(`/api/items/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  return parseApiResponse<{ id: string; cleanupWarning: string | null }>(response);
+}

@@ -1,6 +1,10 @@
 import { Prisma } from "@prisma/client";
+import { ApiError } from "@/lib/api-response";
 import prisma from "@/lib/prisma";
+import type { ItemInput } from "@/lib/validations/item";
+import { deleteCloudinaryImages, uploadImages } from "@/services/cloudinary.service";
 import type { ItemQuery } from "@/lib/validations/item-query";
+import type { requireCurrentUser } from "@/lib/current-user";
 
 const publicItemSelect = {
   id: true,
@@ -72,4 +76,113 @@ export async function getRecentPublicItems(type: "LOST" | "FOUND", take = 3) {
     orderBy: { createdAt: "desc" },
     take,
   });
+}
+
+type AuthenticatedUser = Awaited<ReturnType<typeof requireCurrentUser>>;
+
+function ensureObjectId(id: string) {
+  if (!/^[a-f\d]{24}$/i.test(id)) {
+    throw new ApiError("Item not found.", 404, "NOT_FOUND");
+  }
+}
+
+async function requireOwnedItem(id: string, user: AuthenticatedUser) {
+  ensureObjectId(id);
+  const item = await prisma.item.findUnique({ where: { id } });
+
+  if (!item) throw new ApiError("Item not found.", 404, "NOT_FOUND");
+  if (item.postedById !== user.id) {
+    throw new ApiError("You can only manage your own item posts.", 403, "FORBIDDEN");
+  }
+
+  return item;
+}
+
+export async function createItem(input: ItemInput, files: File[], user: AuthenticatedUser) {
+  const imageUrls = await uploadImages(files);
+
+  try {
+    return await prisma.item.create({
+      data: {
+        ...input,
+        imageUrls,
+        postedById: user.id,
+      },
+      select: publicItemSelect,
+    });
+  } catch (error) {
+    const cleanup = await deleteCloudinaryImages(imageUrls);
+    if (cleanup.failed.length > 0) {
+      console.error("Cloudinary cleanup failed after item creation failed.");
+    }
+    throw error;
+  }
+}
+
+export async function updateItem(
+  id: string,
+  input: ItemInput,
+  files: File[],
+  existingImageUrls: string[],
+  user: AuthenticatedUser,
+) {
+  const item = await requireOwnedItem(id, user);
+  if (item.status !== "OPEN") {
+    throw new ApiError("Only open items can be edited.", 409, "ITEM_NOT_EDITABLE");
+  }
+
+  if (existingImageUrls.some((url) => !item.imageUrls.includes(url))) {
+    throw new ApiError("The selected existing images do not belong to this item.", 422, "INVALID_IMAGE_SELECTION");
+  }
+
+  if (existingImageUrls.length + files.length > 3) {
+    throw new ApiError("An item can have up to 3 images.", 422, "TOO_MANY_IMAGES");
+  }
+
+  const uploadedUrls = await uploadImages(files);
+  const imageUrls = [...existingImageUrls, ...uploadedUrls];
+
+  let updatedItem;
+  try {
+    updatedItem = await prisma.item.update({
+      where: { id },
+      data: { ...input, imageUrls },
+      select: publicItemSelect,
+    });
+  } catch (error) {
+    const cleanup = await deleteCloudinaryImages(uploadedUrls);
+    if (cleanup.failed.length > 0) {
+      console.error("Cloudinary cleanup failed after item update failed.");
+    }
+    throw error;
+  }
+
+  const removedUrls = item.imageUrls.filter((url) => !existingImageUrls.includes(url));
+  const cleanup = await deleteCloudinaryImages(removedUrls);
+
+  return {
+    item: updatedItem,
+    cleanupWarning:
+      cleanup.failed.length > 0
+        ? "The item was updated, but one or more replaced images could not be removed from storage."
+        : null,
+  };
+}
+
+export async function deleteItem(id: string, user: AuthenticatedUser) {
+  const item = await requireOwnedItem(id, user);
+  await prisma.item.delete({ where: { id } });
+
+  const cleanup = await deleteCloudinaryImages(item.imageUrls);
+  if (cleanup.failed.length > 0) {
+    console.error("Item was deleted but some Cloudinary images could not be removed.");
+  }
+
+  return {
+    id: item.id,
+    cleanupWarning:
+      cleanup.failed.length > 0
+        ? "The item was deleted, but one or more images could not be removed from storage."
+        : null,
+  };
 }
