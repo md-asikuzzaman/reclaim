@@ -12,5 +12,5 @@ export default async function ItemsPage({ searchParams }: ItemsPageProps) {
   const initialType =
     requestedType === "LOST" || requestedType === "FOUND" ? requestedType : "";
 
-  return <ItemsBrowser initialType={initialType} />;
+  return <ItemsBrowser initialType={initialType} key={initialType} />;
 }
