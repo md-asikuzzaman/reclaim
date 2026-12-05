@@ -36,7 +36,7 @@ export async function listPublicItems(query: ItemQuery) {
   }
 
   const skip = (query.page - 1) * query.pageSize;
-  const [items, totalItems] = await prisma.$transaction([
+  const [items, totalItems] = await Promise.all([
     prisma.item.findMany({
       where,
       select: publicItemSelect,

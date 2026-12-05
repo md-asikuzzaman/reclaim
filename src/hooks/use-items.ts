@@ -15,6 +15,7 @@ export function useItems(query: Partial<ItemQuery> = {}) {
   return useQuery({
     queryKey: itemKeys.list(query),
     queryFn: () => getItems(query),
+    enabled: typeof window !== "undefined",
   });
 }
 
@@ -22,6 +23,6 @@ export function useItem(id: string) {
   return useQuery({
     queryKey: itemKeys.detail(id),
     queryFn: () => getItem(id),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && typeof window !== "undefined",
   });
 }
