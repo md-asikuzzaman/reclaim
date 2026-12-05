@@ -1,0 +1,121 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ItemType {
+  LOST
+  FOUND
+}
+
+enum ItemCategory {
+  ELECTRONICS
+  BOOKS
+  ID_CARDS
+  KEYS
+  BAGS
+  CLOTHING
+  ACCESSORIES
+  DOCUMENTS
+  OTHER
+}
+
+enum ItemStatus {
+  OPEN
+  RESOLVED
+  CLOSED
+}
+
+enum ResponseType {
+  CLAIM
+  FOUND_MATCH
+}
+
+enum ResponseStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         UserRole @default(USER)
+  isActive     Boolean  @default(true)
+
+  items     Item[]
+  responses ItemResponse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model Item {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  type        ItemType
+  category    ItemCategory
+  location    String
+  occurredAt  DateTime
+  imageUrls   String[]     @default([])
+  status      ItemStatus   @default(OPEN)
+
+  postedById String @db.ObjectId
+  postedBy   User   @relation(fields: [postedById], references: [id])
+
+  responses ItemResponse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type, status])
+  @@index([category, status])
+  @@index([postedById, createdAt])
+  @@index([createdAt])
+}
+
+model ItemResponse {
+  id           String         @id @default(auto()) @map("_id") @db.ObjectId
+  message      String
+  proofDetails String?
+  responseType ResponseType
+  status       ResponseStatus @default(PENDING)
+
+  itemId String @db.ObjectId
+  item   Item   @relation(fields: [itemId], references: [id])
+
+  responderId String @db.ObjectId
+  responder   User   @relation(fields: [responderId], references: [id])
+
+  reviewedAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([itemId, responderId])
+  @@index([itemId, status])
+  @@index([responderId, status])
+  @@index([createdAt])
+}
