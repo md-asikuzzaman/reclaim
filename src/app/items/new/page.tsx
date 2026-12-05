@@ -10,6 +10,7 @@ export const instant = false;
 export default async function NewItemPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login?callbackUrl=%2Fitems%2Fnew");
+  if (session.user.role === "ADMIN") redirect("/admin");
 
   return (
     <>

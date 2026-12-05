@@ -88,13 +88,19 @@ export function ItemForm({ item }: { item?: PublicItem }) {
 
     try {
       if (item) {
-        const result = await updateMutation.mutateAsync({ id: item.id, formData });
+        const result = await updateMutation.mutateAsync({
+          id: item.id,
+          formData,
+        });
         if (result.cleanupWarning) {
           form.setValue("existingImageUrls", result.item.imageUrls, {
             shouldDirty: true,
             shouldValidate: true,
           });
-          form.setValue("images", [], { shouldDirty: true, shouldValidate: true });
+          form.setValue("images", [], {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
           setNotice(result.cleanupWarning);
           return;
         }
@@ -152,7 +158,9 @@ export function ItemForm({ item }: { item?: PublicItem }) {
                   </FormControl>
                   <SelectContent align="start">
                     {categories.map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -269,8 +277,22 @@ export function ItemForm({ item }: { item?: PublicItem }) {
           />
         </section>
 
-        {notice && <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
-        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {notice && (
+          <p
+            role="status"
+            className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          >
+            {notice}
+          </p>
+        )}
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+          >
+            {error}
+          </p>
+        )}
         <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
           <Button
             className="h-10"
@@ -287,7 +309,7 @@ export function ItemForm({ item }: { item?: PublicItem }) {
             type="submit"
           >
             {mutation.isPending
-              ? "Saving item and uploading photos..."
+              ? "Saving item..."
               : item
                 ? "Save changes"
                 : "Post item"}

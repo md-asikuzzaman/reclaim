@@ -60,6 +60,7 @@ export function useReviewResponse(itemId: string) {
         queryClient.invalidateQueries({ queryKey: responseKeys.all }),
         queryClient.invalidateQueries({ queryKey: itemKeys.all }),
         queryClient.invalidateQueries({ queryKey: itemKeys.detail(itemId) }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
       ]);
     },
   });

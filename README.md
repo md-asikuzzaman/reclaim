@@ -7,7 +7,7 @@ ReClaim is a university Web Database Programming project for reporting lost item
 - Credentials registration, login, and logout using Auth.js.
 - `USER` and `ADMIN` roles with server-side authorization.
 - Public item search, type/category/status filters, pagination, and item details.
-- Authenticated item create, edit, and delete with Cloudinary image storage.
+- USER item create, edit, and delete with Cloudinary image storage.
 - Response rules for claims and found matches, including owner review and item resolution.
 - Student dashboard for posts, responses, and profile details.
 - Admin dashboard for live statistics, user account status, and item moderation.
@@ -117,6 +117,7 @@ The API uses the standard `{ success, message, data, meta }` success envelope an
 - `GET /api/items` for public browsing; invalid filters return `422`.
 - `GET /api/admin` without a session returns `401`.
 - `POST /api/items` without a session returns `401`.
+- `POST /api/items` as an ADMIN returns `403`.
 - `GET /api/responses` without a session returns `401`.
 
 For the full demonstration checklist, see [`docs/SRS.md`](./docs/SRS.md).
