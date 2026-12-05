@@ -198,7 +198,10 @@ export async function updateItem(
 
 export async function deleteItem(id: string, user: AuthenticatedUser) {
   const item = await requireOwnedItem(id, user);
-  await prisma.item.delete({ where: { id } });
+  await prisma.$transaction([
+    prisma.itemResponse.deleteMany({ where: { itemId: id } }),
+    prisma.item.delete({ where: { id } }),
+  ]);
 
   let cleanupWarning: string | null = null;
   try {

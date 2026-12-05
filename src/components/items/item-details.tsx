@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { ResponseForm } from "@/components/items/response-form";
 import { useItem } from "@/hooks/use-items";
 
 const categoryLabels = {
@@ -95,14 +96,13 @@ export function ItemDetails({ id }: { id: string }) {
                 {item.status === "OPEN" && (
                   <div className="mt-8 border-t border-slate-200 pt-6">
                     <p className="text-sm text-slate-600">
-                      Think you can help? Sign in to send a response to the person who posted this item.
+                      Think you can help? Send a response to the person who posted this item.
                     </p>
-                    <Link
-                      className="mt-4 inline-flex rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-900"
-                      href={`/login?callbackUrl=${encodeURIComponent(`/items/${item.id}`)}`}
-                    >
-                      {item.type === "FOUND" ? "Claim this item" : "I found this item"}
-                    </Link>
+                    <ResponseForm
+                      itemId={item.id}
+                      itemType={item.type}
+                      ownerId={item.postedBy.id}
+                    />
                   </div>
                 )}
               </div>
