@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DashboardFrame } from "@/components/dashboard/dashboard-frame";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useMyItems, useReceivedResponses } from "@/hooks/use-dashboard";
 import { useDeleteItem } from "@/hooks/use-items";
 import { useReviewResponse } from "@/hooks/use-responses";
@@ -41,25 +44,26 @@ function ResponseReview({ response, itemId }: { response: ReceivedResponse; item
           {response.proofDetails}
         </p>
       )}
-      {error && <p aria-live="polite" className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
       {response.status === "PENDING" && (
         <div className="mt-4 flex gap-2">
-          <button
-            className="rounded-md bg-teal-800 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-900 disabled:opacity-60"
+          <Button
+            className="h-8 text-xs"
             disabled={review.isPending}
             onClick={() => submit("ACCEPTED")}
             type="button"
           >
             Accept and resolve
-          </button>
-          <button
-            className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          </Button>
+          <Button
+            className="h-8 text-xs"
             disabled={review.isPending}
             onClick={() => submit("REJECTED")}
             type="button"
+            variant="outline"
           >
             Reject
-          </button>
+          </Button>
         </div>
       )}
     </li>
@@ -72,21 +76,23 @@ export function MyItems() {
   const remove = useDeleteItem();
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   async function handleDelete(id: string) {
-    if (!window.confirm("Delete this post? Any responses to it will also be removed.")) return;
     setActionError("");
     setNotice("");
     try {
       const result = await remove.mutateAsync(id);
       setNotice(result.cleanupWarning ?? "Your item post was deleted.");
+      setDeleteTarget(null);
     } catch (error) {
       setActionError(error instanceof Error ? error.message : "The item could not be deleted.");
+      setDeleteTarget(null);
     }
   }
 
   return (
-    <DashboardFrame description="Manage your posts and review responses from other students." title="My posts">
+    <DashboardFrame title="My posts">
       {(items.isPending || responses.isPending) ? (
         <p aria-live="polite" className="py-16 text-center text-slate-500">Loading your posts...</p>
       ) : items.isError || responses.isError ? (
@@ -95,11 +101,8 @@ export function MyItems() {
         </p>
       ) : items.data.items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <h2 className="font-semibold text-slate-900">You have not posted an item yet</h2>
-          <p className="mt-2 text-sm text-slate-600">Create a post to let your campus community know what you lost or found.</p>
-          <Link className="mt-5 inline-flex rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-900" href="/items/new">
-            Post an item
-          </Link>
+          <h2 className="font-semibold text-slate-900">No posts yet</h2>
+          <Button className="mt-5" nativeButton={false} render={<Link href="/items/new" />}>Post an item</Button>
         </div>
       ) : (
         <div className="space-y-5">
@@ -112,31 +115,28 @@ export function MyItems() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${item.type === "LOST" ? "bg-amber-50 text-amber-800" : "bg-teal-50 text-teal-900"}`}>
+                      <Badge className={item.type === "LOST" ? "bg-amber-50 text-amber-800 hover:bg-amber-50" : "bg-teal-50 text-teal-900 hover:bg-teal-50"} variant="secondary">
                         {item.type.toLowerCase()}
-                      </span>
-                      <span className="text-xs text-slate-500">{item.status.toLowerCase()}</span>
+                      </Badge>
+                      <Badge variant={item.status === "OPEN" ? "outline" : "secondary"}>{item.status.toLowerCase()}</Badge>
                     </div>
                     <h2 className="mt-3 text-lg font-semibold text-slate-900">{item.title}</h2>
                     <p className="mt-1 text-sm text-slate-600">{item.location}</p>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <Link className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50" href={`/items/${item.id}`}>
-                      View
-                    </Link>
+                    <Button className="h-8 text-xs" nativeButton={false} render={<Link href={`/items/${item.id}`} />} variant="outline">View</Button>
                     {item.status === "OPEN" && (
-                      <Link className="rounded-md border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50" href={`/items/${item.id}/edit`}>
-                        Edit
-                      </Link>
+                      <Button className="h-8 text-xs" nativeButton={false} render={<Link href={`/items/${item.id}/edit`} />} variant="outline">Edit</Button>
                     )}
-                    <button
-                      className="rounded-md border border-red-200 px-3 py-2 text-xs font-semibold text-red-800 hover:bg-red-50 disabled:opacity-60"
+                    <Button
+                      className="h-8 text-xs"
                       disabled={remove.isPending}
-                      onClick={() => handleDelete(item.id)}
+                      onClick={() => setDeleteTarget({ id: item.id, title: item.title })}
                       type="button"
+                      variant="destructive"
                     >
                       Delete
-                    </button>
+                    </Button>
                   </div>
                 </div>
                 {itemResponses.length > 0 && (
@@ -156,6 +156,19 @@ export function MyItems() {
           })}
         </div>
       )}
+      <ConfirmDialog
+        confirmLabel="Delete post"
+        description={`Delete “${deleteTarget?.title ?? "this post"}”? Any responses to it will also be removed.`}
+        loading={remove.isPending}
+        onConfirm={() => {
+          if (deleteTarget) void handleDelete(deleteTarget.id);
+        }}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        open={deleteTarget !== null}
+        title="Delete item post?"
+      />
     </DashboardFrame>
   );
 }

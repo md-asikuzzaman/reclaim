@@ -1,10 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, CirclePlus, Search, UsersRound } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { ItemCard } from "@/components/items/item-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { useItems } from "@/hooks/use-items";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const howItWorks = [
+  { icon: CirclePlus, title: "Report an item", description: "Add a lost or found post with useful details." },
+  { icon: Search, title: "Find a match", description: "Browse campus posts and send a response." },
+  { icon: UsersRound, title: "Reconnect", description: "Coordinate a safe return with the poster." },
+];
 
 function ItemSection({ type }: { type: "LOST" | "FOUND" }) {
   const { data, isPending, isError } = useItems({
@@ -34,9 +44,18 @@ function ItemSection({ type }: { type: "LOST" | "FOUND" }) {
         </Link>
       </div>
       {isPending ? (
-        <p aria-live="polite" className="py-10 text-center text-sm text-slate-500">
-          Loading recent posts...
-        </p>
+        <div aria-label="Loading recent posts" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white" key={index}>
+              <Skeleton className="aspect-[4/3] w-full rounded-none" />
+              <div className="space-y-3 p-4">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+              </div>
+            </div>
+          ))}
+        </div>
       ) : isError ? (
         <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800">
           We could not load recent posts. Please try again later.
@@ -55,92 +74,71 @@ function ItemSection({ type }: { type: "LOST" | "FOUND" }) {
 }
 
 export function HomePage() {
+  const { status } = useSession();
+
   return (
     <>
       <SiteHeader />
-      <main className="flex-1 bg-[#f7f8f6]">
+      <main className="flex-1">
         <section className="border-b border-slate-200 bg-white">
-          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:px-8">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.12em] text-teal-800">
-                Your campus, connected
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-800">
+                Campus lost &amp; found
               </p>
-              <h1 className="mt-4 max-w-2xl text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
-                Lost something? Let’s bring it back.
+              <h1 className="mt-4 max-w-2xl text-4xl font-semibold leading-[1.12] tracking-tight text-slate-950 sm:text-5xl">
+                Find what’s missing. Return what’s found.
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-7 text-slate-600">
-                ReClaim helps students report lost belongings, share found items,
-                and reconnect with the people who need them.
+              <p className="mt-5 max-w-xl text-base leading-7 text-slate-600">
+                One place for your campus to report lost belongings, share found items, and reconnect them with their owners.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  className="rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-900"
-                  href="/items?type=LOST"
-                >
+                <Button nativeButton={false} render={<Link href="/items?type=LOST" />} size="lg">
+                  <Search aria-hidden="true" />
                   Browse lost items
-                </Link>
-                <Link
-                  className="rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-teal-800 hover:text-teal-900"
-                  href="/items?type=FOUND"
-                >
+                </Button>
+                <Button nativeButton={false} render={<Link href="/items?type=FOUND" />} size="lg" variant="outline">
                   Browse found items
-                </Link>
+                </Button>
               </div>
             </div>
-            <div className="rounded-2xl border border-slate-200 bg-[#f7f8f6] p-7 sm:p-9">
-              <p className="text-sm font-semibold text-slate-500">A small act can make a big difference</p>
-              <p className="mt-4 text-2xl font-semibold leading-9 text-slate-900">
-                “I found a wallet near the library. It was back with its owner by lunchtime.”
-              </p>
-              <p className="mt-6 border-t border-slate-200 pt-5 text-sm text-slate-600">
-                Report a find, follow up on a match, and keep campus belongings moving home.
-              </p>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-7">
+              <h2 className="text-sm font-semibold text-slate-900">How ReClaim works</h2>
+              <ol className="mt-5 space-y-5">
+                {howItWorks.map(({ icon: Icon, title, description }, index) => (
+                  <li className="flex gap-3" key={title}>
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-teal-800">
+                      <Icon aria-hidden="true" className="size-4" />
+                    </span>
+                    <div className="pt-0.5">
+                      <p className="text-sm font-medium text-slate-800">{index + 1}. {title}</p>
+                      <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </section>
 
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <ItemSection type="LOST" />
           <ItemSection type="FOUND" />
 
-          <section className="border-t border-slate-200 py-14">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-wide text-teal-800">
-                Straightforward by design
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-                How ReClaim works
-              </h2>
-            </div>
-            <ol className="mt-8 grid gap-6 sm:grid-cols-3">
-              {[
-                ["01", "Post a report", "Share what went missing or what you found on campus."],
-                ["02", "Find a match", "Browse recent posts and send a response with helpful details."],
-                ["03", "Reconnect", "The person who posted reviews responses and arranges a return."],
-              ].map(([number, title, description]) => (
-                <li className="border-t-2 border-teal-800 pt-4" key={number}>
-                  <span className="text-sm font-semibold text-teal-800">{number}</span>
-                  <h3 className="mt-3 font-semibold text-slate-900">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="mb-14 flex flex-col gap-5 rounded-2xl bg-slate-900 p-7 text-white sm:flex-row sm:items-center sm:justify-between sm:p-9">
-            <div>
-              <h2 className="text-xl font-semibold">Have an item to report?</h2>
-              <p className="mt-2 text-sm text-slate-300">
-                Sign in to post a lost item or help someone by reporting a find.
-              </p>
-            </div>
-            <Link
-              className="shrink-0 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-slate-900 transition hover:bg-teal-50"
-              href="/register"
-            >
-              Get started
-            </Link>
-          </section>
+          {status === "unauthenticated" && (
+            <section className="mb-10 flex flex-col gap-5 border-t border-slate-200 py-8 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">Have an item to report?</h2>
+                <p className="mt-1.5 text-sm text-slate-600">
+                  Sign in to post a lost item or report something you found.
+                </p>
+              </div>
+              <Button className="shrink-0" nativeButton={false} render={<Link href="/register" />} variant="outline">
+                Create an account
+                <ArrowRight aria-hidden="true" />
+              </Button>
+            </section>
+          )}
         </div>
       </main>
       <SiteFooter />

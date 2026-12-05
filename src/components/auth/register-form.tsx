@@ -157,12 +157,12 @@ export function RegisterForm() {
           )}
         />
         {error && (
-          <p aria-live="polite" className="text-sm text-red-700">
+          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
             {error}
           </p>
         )}
         <Button
-          className="h-10 w-full rounded-lg bg-teal-800 px-4 font-semibold text-white hover:bg-teal-900"
+          className="h-10 w-full"
           disabled={registration.isPending}
           type="submit"
         >

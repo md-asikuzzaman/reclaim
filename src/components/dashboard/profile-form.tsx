@@ -23,11 +23,11 @@ export function ProfileForm() {
   const profile = useMyProfile();
 
   return (
-    <DashboardFrame description="Update the name and phone number associated with your account." title="Profile">
+    <DashboardFrame title="Profile">
       {profile.isPending ? (
-        <p aria-live="polite" className="py-16 text-center text-slate-500">Loading your profile...</p>
+        <p aria-live="polite" className="py-16 text-center text-sm text-slate-500">Loading your profile…</p>
       ) : profile.isError ? (
-        <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-800">Your profile could not be loaded. Please try again.</p>
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">Your profile could not be loaded. Please try again.</p>
       ) : (
         <ProfileEditor
           email={profile.data.email}
@@ -77,7 +77,7 @@ function ProfileEditor({
   return (
     <Form {...form}>
       <form
-        className="max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-7"
+        className="max-w-xl space-y-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6"
         onSubmit={form.handleSubmit(handleSubmit)}
       >
         <FormField
@@ -96,7 +96,7 @@ function ProfileEditor({
         <div className="space-y-2">
           <Label htmlFor="profile-email">Email</Label>
           <Input className="h-10 bg-slate-50 font-normal text-slate-600" id="profile-email" readOnly value={email} />
-          <p className="text-xs text-slate-500">Email address cannot be changed here.</p>
+          <p className="text-xs text-slate-500">Email address can’t be changed here.</p>
         </div>
         <FormField
           control={form.control}
@@ -111,10 +111,10 @@ function ProfileEditor({
             </FormItem>
           )}
         />
-        {notice && <p role="status" className="text-sm text-teal-900">{notice}</p>}
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {notice && <p role="status" className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">{notice}</p>}
+        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <Button
-          className="h-10 rounded-lg bg-teal-800 px-5 text-sm font-semibold text-white hover:bg-teal-900"
+          className="h-10 px-5"
           disabled={update.isPending}
           type="submit"
         >

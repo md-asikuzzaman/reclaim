@@ -9,5 +9,5 @@ export default async function DashboardPage() {
   if (!session?.user?.id) redirect("/login");
   if (session.user.role === "ADMIN") redirect("/admin");
 
-  return <DashboardOverview name={session.user.name ?? "there"} />;
+  return <DashboardOverview />;
 }
