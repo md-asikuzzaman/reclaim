@@ -59,6 +59,31 @@ export const itemFormSchema = z
 
 export const itemSearchFormSchema = z.object({
   search: z.string().trim().max(100, "Search is limited to 100 characters."),
+  type: z.enum(["", "LOST", "FOUND"]),
+  category: z.enum([
+    "",
+    "ELECTRONICS",
+    "BOOKS",
+    "ID_CARDS",
+    "KEYS",
+    "BAGS",
+    "CLOTHING",
+    "ACCESSORIES",
+    "DOCUMENTS",
+    "OTHER",
+  ]),
+  status: z.enum(["", "OPEN", "RESOLVED", "CLOSED"]),
+});
+
+export const adminUserFilterSchema = z.object({
+  search: z.string().max(100),
+  status: z.enum(["", "ACTIVE", "INACTIVE"]),
+});
+
+export const adminItemFilterSchema = z.object({
+  search: z.string().max(100),
+  type: z.enum(["", "LOST", "FOUND"]),
+  status: z.enum(["", "OPEN", "RESOLVED", "CLOSED"]),
 });
 
 export { loginSchema as loginFormSchema, profileUpdateSchema as profileFormSchema };

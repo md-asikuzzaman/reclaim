@@ -2,17 +2,36 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 import { AdminFrame } from "@/components/admin/admin-frame";
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useAdminUsers, useSetUserActiveStatus } from "@/hooks/use-admin";
+import { adminUserFilterSchema } from "@/lib/validations/forms";
 
 export function AdminUsers() {
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<"" | "ACTIVE" | "INACTIVE">("");
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const form = useForm<
+    z.input<typeof adminUserFilterSchema>,
+    unknown,
+    z.output<typeof adminUserFilterSchema>
+  >({
+    resolver: zodResolver(adminUserFilterSchema),
+    defaultValues: { search: "", status: "" },
+  });
+  const search = useWatch({ control: form.control, name: "search" });
+  const status = useWatch({ control: form.control, name: "status" });
   const query = useAdminUsers({ search, status: status || undefined, page, pageSize: 20 });
   const toggle = useSetUserActiveStatus();
 
@@ -31,33 +50,54 @@ export function AdminUsers() {
 
   return (
     <AdminFrame description="Search accounts and control access to ReClaim." title="Manage users">
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <label className="flex-1">
-          <span className="sr-only">Search users</span>
-          <Input
-            className="h-10 bg-white"
-            onChange={(event) => { setSearch(event.target.value); setPage(1); }}
-            placeholder="Search name or email"
-            value={search}
+      <Form {...form}>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <FormField
+            control={form.control}
+            name="search"
+            render={({ field }) => (
+              <FormItem className="flex-1">
+                <FormLabel className="sr-only">Search users</FormLabel>
+                <FormControl>
+                  <Input
+                    className="h-10 bg-white"
+                    maxLength={100}
+                    placeholder="Search name or email"
+                    {...field}
+                    onChange={(event) => {
+                      field.onChange(event);
+                      setPage(1);
+                    }}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
           />
-        </label>
-        <label>
-          <span className="sr-only">Account status</span>
-          <select
-            className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
-            onChange={(event) => {
-              const next = event.target.value;
-              setStatus(next === "ACTIVE" || next === "INACTIVE" ? next : "");
-              setPage(1);
-            }}
-            value={status}
-          >
-            <option value="">All accounts</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
-        </label>
-      </div>
+          <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="sr-only">Account status</FormLabel>
+                <FormControl>
+                  <select
+                    className="h-10 rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                    {...field}
+                    onChange={(event) => {
+                      field.onChange(event);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="">All accounts</option>
+                    <option value="ACTIVE">Active</option>
+                    <option value="INACTIVE">Inactive</option>
+                  </select>
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </div>
+      </Form>
       {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="mt-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-900">{notice}</p>}
       {query.isPending ? (

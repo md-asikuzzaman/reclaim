@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateResponse } from "@/hooks/use-responses";
+import { responseFormSchema } from "@/lib/validations/forms";
 import { ApiClientError } from "@/services/api/client";
 
 export function ResponseForm({
@@ -19,17 +31,25 @@ export function ResponseForm({
 }) {
   const { data: session, status } = useSession();
   const mutation = useCreateResponse(itemId);
-  const [message, setMessage] = useState("");
-  const [proofDetails, setProofDetails] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const form = useForm<
+    z.input<typeof responseFormSchema>,
+    unknown,
+    z.output<typeof responseFormSchema>
+  >({
+    resolver: zodResolver(responseFormSchema),
+    defaultValues: { message: "", proofDetails: "" },
+  });
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit(values: z.output<typeof responseFormSchema>) {
     setError("");
 
     try {
-      await mutation.mutateAsync({ message, proofDetails });
+      await mutation.mutateAsync({
+        message: values.message,
+        proofDetails: values.proofDetails ?? undefined,
+      });
       setSent(true);
     } catch (submitError) {
       setError(
@@ -72,36 +92,49 @@ export function ResponseForm({
   }
 
   return (
-    <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
-      <label className="block space-y-2 text-sm font-medium text-slate-700">
-        {itemType === "FOUND" ? "Why do you believe this item is yours?" : "Where and when did you find it?"}
-        <Textarea
-          className="min-h-24 bg-white font-normal"
-          maxLength={1500}
-          minLength={10}
-          onChange={(event) => setMessage(event.target.value)}
-          required
-          value={message}
+    <Form {...form}>
+      <form className="mt-5 space-y-4" onSubmit={form.handleSubmit(handleSubmit)}>
+        <FormField
+          control={form.control}
+          name="message"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>
+                {itemType === "FOUND" ? "Why do you believe this item is yours?" : "Where and when did you find it?"}
+              </FormLabel>
+              <FormControl>
+                <Textarea className="min-h-24 bg-white font-normal" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-700">
-        Optional proof details
-        <Textarea
-          className="min-h-20 bg-white font-normal"
-          maxLength={1000}
-          onChange={(event) => setProofDetails(event.target.value)}
-          placeholder="A distinguishing detail only the owner would know"
-          value={proofDetails}
+        <FormField
+          control={form.control}
+          name="proofDetails"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Optional proof details</FormLabel>
+              <FormControl>
+                <Textarea
+                  className="min-h-20 bg-white font-normal"
+                  placeholder="A distinguishing detail only the owner would know"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </label>
-      {error && <p aria-live="polite" className="text-sm text-red-700">{error}</p>}
-      <Button
-        className="h-10 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-white hover:bg-teal-900"
-        disabled={mutation.isPending}
-        type="submit"
-      >
-        {mutation.isPending ? "Sending response..." : itemType === "FOUND" ? "Send claim" : "Send found match"}
-      </Button>
-    </form>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        <Button
+          className="h-10 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-white hover:bg-teal-900"
+          disabled={mutation.isPending}
+          type="submit"
+        >
+          {mutation.isPending ? "Sending response..." : itemType === "FOUND" ? "Send claim" : "Send found match"}
+        </Button>
+      </form>
+    </Form>
   );
 }

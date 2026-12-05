@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -61,8 +61,11 @@ export function ItemForm({ item }: { item?: PublicItem }) {
       existingImageUrls: item?.imageUrls ?? [],
     },
   });
-  const images = form.watch("images");
-  const existingImageUrls = form.watch("existingImageUrls");
+  const images = useWatch({ control: form.control, name: "images" });
+  const existingImageUrls = useWatch({
+    control: form.control,
+    name: "existingImageUrls",
+  });
   const previews = useMemo(
     () => images.map((file) => ({ file, url: URL.createObjectURL(file) })),
     [images],
