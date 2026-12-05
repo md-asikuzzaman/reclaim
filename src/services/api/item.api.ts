@@ -62,7 +62,7 @@ export async function updateItem(id: string, formData: FormData) {
     method: "PATCH",
     body: formData,
   });
-  return parseApiResponse<PublicItem>(response);
+  return parseApiResponse<{ item: PublicItem; cleanupWarning: string | null }>(response);
 }
 
 export async function deleteItem(id: string) {

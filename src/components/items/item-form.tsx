@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import type { PublicItem } from "@/services/api/item.api";
 import { ApiClientError } from "@/services/api/client";
 import { useCreateItem, useUpdateItem } from "@/hooks/use-items";
@@ -34,6 +37,7 @@ export function ItemForm({ item }: { item?: PublicItem }) {
     item?.imageUrls ?? [],
   );
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const mutation = item ? updateMutation : createMutation;
   const previews = useMemo(
     () => images.map((file) => ({ file, url: URL.createObjectURL(file) })),
@@ -70,6 +74,7 @@ export function ItemForm({ item }: { item?: PublicItem }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setNotice("");
     const formData = new FormData(event.currentTarget);
 
     if (images.length + keptImageUrls.length > 3) {
@@ -82,7 +87,13 @@ export function ItemForm({ item }: { item?: PublicItem }) {
     try {
       if (item) {
         formData.set("existingImageUrls", JSON.stringify(keptImageUrls));
-        await updateMutation.mutateAsync({ id: item.id, formData });
+        const result = await updateMutation.mutateAsync({ id: item.id, formData });
+        if (result.cleanupWarning) {
+          setKeptImageUrls(result.item.imageUrls);
+          setImages([]);
+          setNotice(result.cleanupWarning);
+          return;
+        }
         router.push(`/items/${item.id}`);
       } else {
         const created = await createMutation.mutateAsync(formData);
@@ -128,8 +139,8 @@ export function ItemForm({ item }: { item?: PublicItem }) {
 
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Title
-        <input
-          className="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+        <Input
+          className="h-10 bg-white font-normal"
           defaultValue={item?.title}
           maxLength={100}
           minLength={3}
@@ -141,8 +152,8 @@ export function ItemForm({ item }: { item?: PublicItem }) {
 
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Description
-        <textarea
-          className="min-h-32 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+        <Textarea
+          className="min-h-32 bg-white font-normal"
           defaultValue={item?.description}
           maxLength={3000}
           minLength={10}
@@ -155,8 +166,8 @@ export function ItemForm({ item }: { item?: PublicItem }) {
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="space-y-2 text-sm font-medium text-slate-700">
           Campus location
-          <input
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          <Input
+            className="h-10 bg-white font-normal"
             defaultValue={item?.location}
             maxLength={150}
             minLength={2}
@@ -167,8 +178,8 @@ export function ItemForm({ item }: { item?: PublicItem }) {
         </label>
         <label className="space-y-2 text-sm font-medium text-slate-700">
           Date lost or found
-          <input
-            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          <Input
+            className="h-10 bg-white font-normal"
             defaultValue={item?.occurredAt.slice(0, 10)}
             max={new Date().toISOString().slice(0, 10)}
             name="occurredAt"
@@ -223,6 +234,7 @@ export function ItemForm({ item }: { item?: PublicItem }) {
         />
       </section>
 
+      {notice && <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{notice}</p>}
       {error && <p aria-live="polite" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
         <Link
@@ -231,8 +243,8 @@ export function ItemForm({ item }: { item?: PublicItem }) {
         >
           Cancel
         </Link>
-        <button
-          className="rounded-lg bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-60"
+        <Button
+          className="h-10 rounded-lg bg-teal-800 px-5 text-sm font-semibold text-white hover:bg-teal-900"
           disabled={mutation.isPending}
           type="submit"
         >
@@ -241,7 +253,7 @@ export function ItemForm({ item }: { item?: PublicItem }) {
             : item
               ? "Save changes"
               : "Post item"}
-        </button>
+        </Button>
       </div>
     </form>
   );

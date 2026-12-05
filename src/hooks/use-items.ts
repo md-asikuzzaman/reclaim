@@ -48,8 +48,8 @@ export function useUpdateItem() {
   return useMutation({
     mutationFn: ({ id, formData }: { id: string; formData: FormData }) =>
       updateItem(id, formData),
-    onSuccess: async (item) => {
-      queryClient.setQueryData(itemKeys.detail(item.id), item);
+    onSuccess: async (result) => {
+      queryClient.setQueryData(itemKeys.detail(result.item.id), result.item);
       await queryClient.invalidateQueries({ queryKey: itemKeys.all });
     },
   });

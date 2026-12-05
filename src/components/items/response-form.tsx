@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { useCreateResponse } from "@/hooks/use-responses";
 import { ApiClientError } from "@/services/api/client";
 
@@ -73,8 +75,8 @@ export function ResponseForm({
     <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         {itemType === "FOUND" ? "Why do you believe this item is yours?" : "Where and when did you find it?"}
-        <textarea
-          className="min-h-24 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+        <Textarea
+          className="min-h-24 bg-white font-normal"
           maxLength={1500}
           minLength={10}
           onChange={(event) => setMessage(event.target.value)}
@@ -84,8 +86,8 @@ export function ResponseForm({
       </label>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Optional proof details
-        <textarea
-          className="min-h-20 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+        <Textarea
+          className="min-h-20 bg-white font-normal"
           maxLength={1000}
           onChange={(event) => setProofDetails(event.target.value)}
           placeholder="A distinguishing detail only the owner would know"
@@ -93,13 +95,13 @@ export function ResponseForm({
         />
       </label>
       {error && <p aria-live="polite" className="text-sm text-red-700">{error}</p>}
-      <button
-        className="rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-60"
+      <Button
+        className="h-10 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-white hover:bg-teal-900"
         disabled={mutation.isPending}
         type="submit"
       >
         {mutation.isPending ? "Sending response..." : itemType === "FOUND" ? "Send claim" : "Send found match"}
-      </button>
+      </Button>
     </form>
   );
 }

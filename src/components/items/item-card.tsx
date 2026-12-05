@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 import type { PublicItem } from "@/services/api/item.api";
 
 const categoryLabels: Record<PublicItem["category"], string> = {
@@ -36,15 +37,12 @@ export function ItemCard({ item }: { item: PublicItem }) {
         </div>
         <div className="p-5">
           <div className="flex items-center justify-between gap-3">
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                item.type === "LOST"
-                  ? "bg-amber-50 text-amber-800"
-                  : "bg-teal-50 text-teal-900"
-              }`}
+            <Badge
+              className={item.type === "LOST" ? "bg-amber-50 text-amber-800 hover:bg-amber-50" : "bg-teal-50 text-teal-900 hover:bg-teal-50"}
+              variant="secondary"
             >
               {item.type === "LOST" ? "Lost" : "Found"}
-            </span>
+            </Badge>
             <span className="text-xs text-slate-500">
               {categoryLabels[item.category]}
             </span>

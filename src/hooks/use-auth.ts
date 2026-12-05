@@ -17,7 +17,7 @@ export function useLogin() {
   const router = useRouter();
 
   return useMutation({
-    mutationFn: async (input: LoginInput) => {
+    mutationFn: async (input: LoginInput & { callbackUrl?: string }) => {
       const result = await signIn("credentials", {
         email: input.email,
         password: input.password,
@@ -27,10 +27,17 @@ export function useLogin() {
       if (!result || result.error) {
         throw new Error("Email or password is incorrect, or the account is inactive.");
       }
+      return input.callbackUrl;
     },
-    onSuccess: () => {
+    onSuccess: (callbackUrl) => {
       queryClient.clear();
-      router.push("/");
+      const target =
+        callbackUrl?.startsWith("/") &&
+        !callbackUrl.startsWith("//") &&
+        !callbackUrl.includes("\\")
+          ? callbackUrl
+          : "/";
+      router.push(target);
       router.refresh();
     },
   });

@@ -47,9 +47,12 @@ export async function PATCH(
     }
 
     const result = await updateItem(id, input, files, existingImageUrls, user);
-    return apiSuccess(result.item, result.cleanupWarning ?? "Your item was updated.", 200, {
-      warning: result.cleanupWarning,
-    });
+    return apiSuccess(
+      { item: result.item, cleanupWarning: result.cleanupWarning },
+      result.cleanupWarning ?? "Your item was updated.",
+      200,
+      { warning: result.cleanupWarning },
+    );
   } catch (error) {
     return handleApiError(error);
   }

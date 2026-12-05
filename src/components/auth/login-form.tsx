@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useLogin } from "@/hooks/use-auth";
 
-export function LoginForm() {
+export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
   const login = useLogin();
   const [error, setError] = useState("");
 
@@ -17,6 +19,7 @@ export function LoginForm() {
       await login.mutateAsync({
         email: String(formData.get("email") ?? ""),
         password: String(formData.get("password") ?? ""),
+        callbackUrl,
       });
     } catch (submitError) {
       setError(
@@ -31,9 +34,9 @@ export function LoginForm() {
     <form className="space-y-5" onSubmit={handleSubmit}>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Email address
-        <input
+        <Input
           autoComplete="email"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          className="h-10 bg-white font-normal"
           name="email"
           required
           type="email"
@@ -41,9 +44,9 @@ export function LoginForm() {
       </label>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Password
-        <input
+        <Input
           autoComplete="current-password"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          className="h-10 bg-white font-normal"
           minLength={8}
           name="password"
           required
@@ -55,13 +58,13 @@ export function LoginForm() {
           {error}
         </p>
       )}
-      <button
-        className="w-full rounded-lg bg-teal-800 px-4 py-2.5 font-semibold text-white transition hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+      <Button
+        className="h-10 w-full rounded-lg bg-teal-800 px-4 font-semibold text-white hover:bg-teal-900"
         disabled={login.isPending}
         type="submit"
       >
         {login.isPending ? "Signing in..." : "Sign in"}
-      </button>
+      </Button>
       <p className="text-center text-sm text-slate-600">
         New to ReClaim?{" "}
         <Link className="font-semibold text-teal-800 hover:underline" href="/register">

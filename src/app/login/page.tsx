@@ -12,6 +12,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   if (session?.user?.id) redirect("/");
 
   const params = await searchParams;
+  const callbackUrl = Array.isArray(params.callbackUrl)
+    ? params.callbackUrl[0]
+    : params.callbackUrl;
 
   return (
     <main className="flex flex-1 items-center justify-center bg-[#f7f8f6] px-4 py-16">
@@ -31,7 +34,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           </p>
         )}
         <div className="mt-7">
-          <LoginForm />
+          <LoginForm callbackUrl={callbackUrl} />
         </div>
       </section>
     </main>

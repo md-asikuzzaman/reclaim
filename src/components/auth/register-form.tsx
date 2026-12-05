@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useRegister } from "@/hooks/use-auth";
 
 export function RegisterForm() {
@@ -43,9 +45,9 @@ export function RegisterForm() {
     <form className="space-y-5" onSubmit={handleSubmit}>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Full name
-        <input
+        <Input
           autoComplete="name"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          className="h-10 bg-white font-normal"
           maxLength={80}
           minLength={2}
           name="name"
@@ -54,9 +56,9 @@ export function RegisterForm() {
       </label>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Email address
-        <input
+        <Input
           autoComplete="email"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          className="h-10 bg-white font-normal"
           name="email"
           required
           type="email"
@@ -64,9 +66,9 @@ export function RegisterForm() {
       </label>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Password
-        <input
+        <Input
           autoComplete="new-password"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          className="h-10 bg-white font-normal"
           minLength={8}
           name="password"
           required
@@ -75,9 +77,9 @@ export function RegisterForm() {
       </label>
       <label className="block space-y-2 text-sm font-medium text-slate-700">
         Confirm password
-        <input
+        <Input
           autoComplete="new-password"
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal outline-none transition focus:border-teal-700 focus:ring-2 focus:ring-teal-700/15"
+          className="h-10 bg-white font-normal"
           minLength={8}
           name="confirmPassword"
           required
@@ -89,13 +91,13 @@ export function RegisterForm() {
           {error}
         </p>
       )}
-      <button
-        className="w-full rounded-lg bg-teal-800 px-4 py-2.5 font-semibold text-white transition hover:bg-teal-900 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+      <Button
+        className="h-10 w-full rounded-lg bg-teal-800 px-4 font-semibold text-white hover:bg-teal-900"
         disabled={registration.isPending}
         type="submit"
       >
         {registration.isPending ? "Creating account..." : "Create account"}
-      </button>
+      </Button>
       <p className="text-center text-sm text-slate-600">
         Already have an account?{" "}
         <Link className="font-semibold text-teal-800 hover:underline" href="/login">

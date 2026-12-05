@@ -42,17 +42,25 @@ export function ItemDetails({ id }: { id: string }) {
         ) : (
           <article className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
-              <div className="flex min-h-72 items-center justify-center bg-[#f0f3f1] lg:min-h-[480px]">
-                {item.imageUrls[0] ? (
-                  // External image URLs are user-provided and not configured in next/image yet.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    alt={item.title}
-                    className="h-full max-h-[560px] w-full object-cover"
-                    src={item.imageUrls[0]}
-                  />
+              <div className="bg-[#f0f3f1] p-4 sm:p-6">
+                {item.imageUrls.length > 0 ? (
+                  <ul className="grid gap-3">
+                    {item.imageUrls.map((url, index) => (
+                      <li className="flex min-h-56 items-center justify-center overflow-hidden rounded-xl bg-white lg:min-h-72" key={url}>
+                        {/* Cloudinary provides secure URLs stored on the item. */}
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          alt={`${item.title}, photo ${index + 1}`}
+                          className="max-h-[560px] w-full object-contain"
+                          src={url}
+                        />
+                      </li>
+                    ))}
+                  </ul>
                 ) : (
-                  <p className="text-sm text-slate-500">No image was provided</p>
+                  <div className="flex min-h-72 items-center justify-center lg:min-h-[480px]">
+                    <p className="text-sm text-slate-500">No image was provided</p>
+                  </div>
                 )}
               </div>
               <div className="p-6 sm:p-8 lg:p-10">
