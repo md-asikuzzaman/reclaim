@@ -1,5 +1,12 @@
 import { ItemCategory, ItemType } from "@prisma/client";
 import { z } from "zod";
+import {
+  ALLOWED_IMAGE_TYPES,
+  MAX_IMAGE_SIZE_BYTES,
+  MAX_ITEM_IMAGES,
+} from "@/lib/validations/image";
+
+export { ALLOWED_IMAGE_TYPES, MAX_IMAGE_SIZE_BYTES, MAX_ITEM_IMAGES };
 
 export const itemInputSchema = z.object({
   title: z.string().trim().min(3).max(100),
@@ -11,13 +18,5 @@ export const itemInputSchema = z.object({
 });
 
 export const existingImageUrlsSchema = z.array(z.string().url()).max(3);
-
-export const MAX_ITEM_IMAGES = 3;
-export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
-export const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-] as const;
 
 export type ItemInput = z.infer<typeof itemInputSchema>;

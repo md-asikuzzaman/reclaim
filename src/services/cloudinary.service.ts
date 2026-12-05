@@ -3,7 +3,7 @@ import { ApiError } from "@/lib/api-response";
 import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_SIZE_BYTES,
-} from "@/lib/validations/item";
+} from "@/lib/validations/image";
 
 const imageFolder = process.env.CLOUDINARY_UPLOAD_FOLDER || "reclaim/items";
 

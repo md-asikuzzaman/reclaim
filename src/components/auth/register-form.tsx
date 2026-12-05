@@ -2,35 +2,46 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useRegister } from "@/hooks/use-auth";
+import type { RegisterInput } from "@/lib/validations/auth";
+import { registerFormSchema } from "@/lib/validations/forms";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
 
 export function RegisterForm() {
   const registration = useRegister();
   const router = useRouter();
   const [error, setError] = useState("");
+  const form = useForm<
+    z.input<typeof registerFormSchema>,
+    unknown,
+    z.output<typeof registerFormSchema>
+  >({
+    resolver: zodResolver(registerFormSchema),
+    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+  });
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleSubmit(values: z.output<typeof registerFormSchema>) {
     setError("");
-
-    const formData = new FormData(event.currentTarget);
-    const password = String(formData.get("password") ?? "");
-    const confirmPassword = String(formData.get("confirmPassword") ?? "");
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
     try {
-      await registration.mutateAsync({
-        name: String(formData.get("name") ?? ""),
-        email: String(formData.get("email") ?? ""),
-        password,
-      });
+      const input: RegisterInput = {
+        name: values.name,
+        email: values.email,
+        password: values.password,
+      };
+      await registration.mutateAsync(input);
       router.push("/login?registered=1");
     } catch (submitError) {
       setError(
@@ -42,68 +53,79 @@ export function RegisterForm() {
   }
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit}>
-      <label className="block space-y-2 text-sm font-medium text-slate-700">
-        Full name
-        <Input
-          autoComplete="name"
-          className="h-10 bg-white font-normal"
-          maxLength={80}
-          minLength={2}
+    <Form {...form}>
+      <form className="space-y-5" onSubmit={form.handleSubmit(handleSubmit)}>
+        <FormField
+          control={form.control}
           name="name"
-          required
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Full name</FormLabel>
+              <FormControl>
+                <Input autoComplete="name" className="h-10 bg-white font-normal" maxLength={80} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-700">
-        Email address
-        <Input
-          autoComplete="email"
-          className="h-10 bg-white font-normal"
+        <FormField
+          control={form.control}
           name="email"
-          required
-          type="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email address</FormLabel>
+              <FormControl>
+                <Input autoComplete="email" className="h-10 bg-white font-normal" type="email" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-700">
-        Password
-        <Input
-          autoComplete="new-password"
-          className="h-10 bg-white font-normal"
-          minLength={8}
+        <FormField
+          control={form.control}
           name="password"
-          required
-          type="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Password</FormLabel>
+              <FormControl>
+                <Input autoComplete="new-password" className="h-10 bg-white font-normal" type="password" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </label>
-      <label className="block space-y-2 text-sm font-medium text-slate-700">
-        Confirm password
-        <Input
-          autoComplete="new-password"
-          className="h-10 bg-white font-normal"
-          minLength={8}
+        <FormField
+          control={form.control}
           name="confirmPassword"
-          required
-          type="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Confirm password</FormLabel>
+              <FormControl>
+                <Input autoComplete="new-password" className="h-10 bg-white font-normal" type="password" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </label>
-      {error && (
-        <p aria-live="polite" className="text-sm text-red-700">
-          {error}
+        {error && (
+          <p aria-live="polite" className="text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <Button
+          className="h-10 w-full rounded-lg bg-teal-800 px-4 font-semibold text-white hover:bg-teal-900"
+          disabled={registration.isPending}
+          type="submit"
+        >
+          {registration.isPending ? "Creating account..." : "Create account"}
+        </Button>
+        <p className="text-center text-sm text-slate-600">
+          Already have an account?{" "}
+          <Link className="font-semibold text-teal-800 hover:underline" href="/login">
+            Sign in
+          </Link>
         </p>
-      )}
-      <Button
-        className="h-10 w-full rounded-lg bg-teal-800 px-4 font-semibold text-white hover:bg-teal-900"
-        disabled={registration.isPending}
-        type="submit"
-      >
-        {registration.isPending ? "Creating account..." : "Create account"}
-      </Button>
-      <p className="text-center text-sm text-slate-600">
-        Already have an account?{" "}
-        <Link className="font-semibold text-teal-800 hover:underline" href="/login">
-          Sign in
-        </Link>
-      </p>
-    </form>
+      </form>
+    </Form>
   );
 }

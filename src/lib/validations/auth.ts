@@ -13,7 +13,7 @@ export const registerSchema = z.object({
     .string()
     .min(8, "Password must be at least 8 characters.")
     .refine(
-      (password) => Buffer.byteLength(password, "utf8") <= 72,
+      (password) => new TextEncoder().encode(password).length <= 72,
       "Password must be no more than 72 bytes.",
     ),
 });
