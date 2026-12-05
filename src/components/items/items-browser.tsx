@@ -1,14 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
 import { ItemCard } from "@/components/items/item-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useItems } from "@/hooks/use-items";
-import { itemQuerySchema, type ItemQuery } from "@/lib/validations/item-query";
+import { itemSearchFormSchema } from "@/lib/validations/forms";
+import type { ItemQuery } from "@/lib/validations/item-query";
 
 const categories = [
   ["", "All categories"],
@@ -24,16 +36,22 @@ const categories = [
 ] as const;
 
 type TypeFilter = NonNullable<ItemQuery["type"]> | "";
-type CategoryFilter = NonNullable<ItemQuery["category"]> | "";
-type StatusFilter = NonNullable<ItemQuery["status"]> | "";
 
 export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter }) {
   const [search, setSearch] = useState("");
-  const [searchInput, setSearchInput] = useState("");
-  const [type, setType] = useState<TypeFilter>(initialType);
-  const [category, setCategory] = useState<CategoryFilter>("");
-  const [status, setStatus] = useState<StatusFilter>("OPEN");
   const [page, setPage] = useState(1);
+  const form = useForm<z.input<typeof itemSearchFormSchema>>({
+    resolver: zodResolver(itemSearchFormSchema),
+    defaultValues: {
+      search: "",
+      type: initialType,
+      category: "",
+      status: "OPEN",
+    },
+  });
+  const type = useWatch({ control: form.control, name: "type" });
+  const category = useWatch({ control: form.control, name: "category" });
+  const status = useWatch({ control: form.control, name: "status" });
   const { data, isPending, isError, error } = useItems({
     search,
     type: type || undefined,
@@ -43,33 +61,9 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
     pageSize: 9,
   });
 
-  function applySearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function applySearch(values: z.output<typeof itemSearchFormSchema>) {
     setPage(1);
-    setSearch(searchInput.trim());
-  }
-
-  function updateFilter<T extends string>(
-    setter: Dispatch<SetStateAction<T>>,
-    value: T,
-  ) {
-    setter(value);
-    setPage(1);
-  }
-
-  function updateType(value: string) {
-    const parsed = itemQuerySchema.shape.type.safeParse(value);
-    updateFilter(setType, parsed.success ? parsed.data ?? "" : "");
-  }
-
-  function updateCategory(value: string) {
-    const parsed = itemQuerySchema.shape.category.safeParse(value);
-    updateFilter(setCategory, parsed.success ? parsed.data ?? "" : "");
-  }
-
-  function updateStatus(value: string) {
-    const parsed = itemQuerySchema.shape.status.safeParse(value);
-    updateFilter(setStatus, parsed.success ? parsed.data ?? "" : "");
+    setSearch(values.search);
   }
 
   return (
@@ -94,61 +88,106 @@ export function ItemsBrowser({ initialType = "" }: { initialType?: TypeFilter })
         </div>
 
         <section aria-label="Search and filters" className="mt-8 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-          <form className="grid gap-3 sm:grid-cols-[1fr_auto]" onSubmit={applySearch}>
-            <label className="sr-only" htmlFor="item-search">Search items</label>
-            <Input
-              className="h-10 bg-white"
-              id="item-search"
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search title, details, or location"
-              value={searchInput}
-            />
-            <Button
-              className="h-10 rounded-lg bg-teal-800 px-5 text-sm font-semibold text-white hover:bg-teal-900"
-              type="submit"
-            >
-              Search
-            </Button>
-          </form>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <label className="text-sm font-medium text-slate-700">
-              Type
-              <select
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal"
-                onChange={(event) => updateType(event.target.value)}
-                value={type}
+          <Form {...form}>
+            <form className="grid gap-3 sm:grid-cols-[1fr_auto]" onSubmit={form.handleSubmit(applySearch)}>
+              <FormField
+                control={form.control}
+                name="search"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="sr-only">Search items</FormLabel>
+                    <FormControl>
+                      <Input
+                        className="h-10 bg-white"
+                        maxLength={100}
+                        placeholder="Search title, details, or location"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button
+                className="h-10 rounded-lg bg-teal-800 px-5 text-sm font-semibold text-white hover:bg-teal-900"
+                type="submit"
               >
-                <option value="">Lost and found</option>
-                <option value="LOST">Lost</option>
-                <option value="FOUND">Found</option>
-              </select>
-            </label>
-            <label className="text-sm font-medium text-slate-700">
-              Category
-              <select
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal"
-                onChange={(event) => updateCategory(event.target.value)}
-                value={category}
-              >
-                {categories.map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="text-sm font-medium text-slate-700">
-              Status
-              <select
-                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal"
-                onChange={(event) => updateStatus(event.target.value)}
-                value={status}
-              >
-                <option value="OPEN">Open</option>
-                <option value="RESOLVED">Resolved</option>
-                <option value="CLOSED">Closed</option>
-                <option value="">All statuses</option>
-              </select>
-            </label>
-          </div>
+                Search
+              </Button>
+              <div className="grid gap-3 sm:col-span-2 sm:grid-cols-3">
+                <FormField
+                  control={form.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Type</FormLabel>
+                      <FormControl>
+                        <select
+                          className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                          {...field}
+                          onChange={(event) => {
+                            field.onChange(event);
+                            setPage(1);
+                          }}
+                        >
+                          <option value="">Lost and found</option>
+                          <option value="LOST">Lost</option>
+                          <option value="FOUND">Found</option>
+                        </select>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Category</FormLabel>
+                      <FormControl>
+                        <select
+                          className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                          {...field}
+                          onChange={(event) => {
+                            field.onChange(event);
+                            setPage(1);
+                          }}
+                        >
+                          {categories.map(([value, label]) => (
+                            <option key={value} value={value}>{label}</option>
+                          ))}
+                        </select>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="status"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Status</FormLabel>
+                      <FormControl>
+                        <select
+                          className="h-10 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                          {...field}
+                          onChange={(event) => {
+                            field.onChange(event);
+                            setPage(1);
+                          }}
+                        >
+                          <option value="OPEN">Open</option>
+                          <option value="RESOLVED">Resolved</option>
+                          <option value="CLOSED">Closed</option>
+                          <option value="">All statuses</option>
+                        </select>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </form>
+          </Form>
         </section>
 
         {isPending ? (

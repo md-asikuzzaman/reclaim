@@ -19,7 +19,8 @@ const FormItemContext = React.createContext<{ id: string } | null>(null);
 function FormField<
   TFieldValues extends FieldValues,
   TName extends FieldPath<TFieldValues>,
->(props: ControllerProps<TFieldValues, TName>) {
+  TTransformedValues extends FieldValues = TFieldValues,
+>(props: ControllerProps<TFieldValues, TName, TTransformedValues>) {
   return (
     <FormFieldContext.Provider value={{ name: props.name }}>
       <Controller {...props} />
