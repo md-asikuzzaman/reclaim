@@ -111,9 +111,18 @@ export async function createItem(input: ItemInput, files: File[], user: Authenti
       select: publicItemSelect,
     });
   } catch (error) {
-    const cleanup = await deleteCloudinaryImages(imageUrls);
-    if (cleanup.failed.length > 0) {
+    try {
+      const cleanup = await deleteCloudinaryImages(imageUrls);
+      if (cleanup.failed.length > 0) {
+        throw new Error("Cloudinary cleanup was incomplete.");
+      }
+    } catch {
       console.error("Cloudinary cleanup failed after item creation failed.");
+      throw new ApiError(
+        "The item could not be saved and temporary images could not be removed.",
+        502,
+        "ITEM_CREATE_CLEANUP_FAILED",
+      );
     }
     throw error;
   }
@@ -150,22 +159,40 @@ export async function updateItem(
       select: publicItemSelect,
     });
   } catch (error) {
-    const cleanup = await deleteCloudinaryImages(uploadedUrls);
-    if (cleanup.failed.length > 0) {
+    try {
+      const cleanup = await deleteCloudinaryImages(uploadedUrls);
+      if (cleanup.failed.length > 0) {
+        throw new Error("Cloudinary cleanup was incomplete.");
+      }
+    } catch {
       console.error("Cloudinary cleanup failed after item update failed.");
+      throw new ApiError(
+        "The item could not be updated and temporary images could not be removed.",
+        502,
+        "ITEM_UPDATE_CLEANUP_FAILED",
+      );
     }
     throw error;
   }
 
   const removedUrls = item.imageUrls.filter((url) => !existingImageUrls.includes(url));
-  const cleanup = await deleteCloudinaryImages(removedUrls);
+  let cleanupWarning: string | null = null;
+  try {
+    const cleanup = await deleteCloudinaryImages(removedUrls);
+    if (cleanup.failed.length > 0) {
+      cleanupWarning = "One or more replaced images could not be removed from storage.";
+    }
+  } catch {
+    cleanupWarning = "The item was updated, but replaced images could not be removed from storage.";
+  }
+
+  if (cleanupWarning) {
+    console.error("Item was updated but some previous Cloudinary images could not be removed.");
+  }
 
   return {
     item: updatedItem,
-    cleanupWarning:
-      cleanup.failed.length > 0
-        ? "The item was updated, but one or more replaced images could not be removed from storage."
-        : null,
+    cleanupWarning,
   };
 }
 
@@ -173,16 +200,20 @@ export async function deleteItem(id: string, user: AuthenticatedUser) {
   const item = await requireOwnedItem(id, user);
   await prisma.item.delete({ where: { id } });
 
-  const cleanup = await deleteCloudinaryImages(item.imageUrls);
-  if (cleanup.failed.length > 0) {
+  let cleanupWarning: string | null = null;
+  try {
+    const cleanup = await deleteCloudinaryImages(item.imageUrls);
+    if (cleanup.failed.length > 0) cleanupWarning = "One or more images could not be removed from storage.";
+  } catch {
+    cleanupWarning = "The item was deleted, but its images could not be removed from storage.";
+  }
+
+  if (cleanupWarning) {
     console.error("Item was deleted but some Cloudinary images could not be removed.");
   }
 
   return {
     id: item.id,
-    cleanupWarning:
-      cleanup.failed.length > 0
-        ? "The item was deleted, but one or more images could not be removed from storage."
-        : null,
+    cleanupWarning,
   };
 }

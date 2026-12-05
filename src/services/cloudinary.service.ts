@@ -129,9 +129,18 @@ export async function uploadImages(files: File[]) {
     return uploadedUrls;
   } catch (error) {
     if (uploadedUrls.length > 0) {
-      const cleanup = await deleteCloudinaryImages(uploadedUrls);
-      if (cleanup.failed.length > 0) {
+      try {
+        const cleanup = await deleteCloudinaryImages(uploadedUrls);
+        if (cleanup.failed.length > 0) {
+          throw new Error("Cloudinary rejected cleanup for one or more uploaded images.");
+        }
+      } catch {
         console.error("Some Cloudinary uploads could not be cleaned up.");
+        throw new ApiError(
+          "An image upload failed and temporary files could not be cleaned up.",
+          502,
+          "IMAGE_UPLOAD_CLEANUP_FAILED",
+        );
       }
     }
     throw error;
