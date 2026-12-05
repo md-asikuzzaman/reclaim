@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -24,6 +25,8 @@ export function RegisterForm() {
   const registration = useRegister();
   const router = useRouter();
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const form = useForm<
     z.input<typeof registerFormSchema>,
     unknown,
@@ -60,9 +63,14 @@ export function RegisterForm() {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full name</FormLabel>
+              <FormLabel className="text-slate-800">Full name</FormLabel>
               <FormControl>
-                <Input autoComplete="name" className="h-10 bg-white font-normal" maxLength={80} {...field} />
+                <Input
+                  autoComplete="name"
+                  className="h-10 bg-white font-normal text-slate-900 placeholder:text-slate-400"
+                  maxLength={80}
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -73,9 +81,14 @@ export function RegisterForm() {
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email address</FormLabel>
+              <FormLabel className="text-slate-800">Email address</FormLabel>
               <FormControl>
-                <Input autoComplete="email" className="h-10 bg-white font-normal" type="email" {...field} />
+                <Input
+                  autoComplete="email"
+                  className="h-10 bg-white font-normal text-slate-900 placeholder:text-slate-400"
+                  type="email"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -86,10 +99,28 @@ export function RegisterForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input autoComplete="new-password" className="h-10 bg-white font-normal" type="password" {...field} />
-              </FormControl>
+              <FormLabel className="text-slate-800">Password</FormLabel>
+              <div className="relative">
+                <FormControl>
+                  <Input
+                    autoComplete="new-password"
+                    className="h-10 bg-white pr-10 font-normal text-slate-900 placeholder:text-slate-400"
+                    type={showPassword ? "text" : "password"}
+                    {...field}
+                  />
+                </FormControl>
+                <Button
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-1 my-auto text-slate-500 transition-none hover:text-slate-900 active:not-aria-[haspopup]:translate-y-0"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </Button>
+              </div>
               <FormMessage />
             </FormItem>
           )}
@@ -99,10 +130,28 @@ export function RegisterForm() {
           name="confirmPassword"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Confirm password</FormLabel>
-              <FormControl>
-                <Input autoComplete="new-password" className="h-10 bg-white font-normal" type="password" {...field} />
-              </FormControl>
+              <FormLabel className="text-slate-800">Confirm password</FormLabel>
+              <div className="relative">
+                <FormControl>
+                  <Input
+                    autoComplete="new-password"
+                    className="h-10 bg-white pr-10 font-normal text-slate-900 placeholder:text-slate-400"
+                    type={showConfirmPassword ? "text" : "password"}
+                    {...field}
+                  />
+                </FormControl>
+                <Button
+                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showConfirmPassword}
+                  className="absolute inset-y-0 right-1 my-auto text-slate-500 transition-none hover:text-slate-900 active:not-aria-[haspopup]:translate-y-0"
+                  onClick={() => setShowConfirmPassword((visible) => !visible)}
+                  size="icon-sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  {showConfirmPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                </Button>
+              </div>
               <FormMessage />
             </FormItem>
           )}
