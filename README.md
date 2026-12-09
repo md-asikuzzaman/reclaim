@@ -1,123 +1,82 @@
-# ReClaim – Campus Lost & Found Portal
+# 🔍 ReClaim – Campus Lost & Found Portal
 
-ReClaim is a university Web Database Programming project for reporting lost items, sharing found items, and handling claims or found matches through a campus portal.
+A modern university campus lost and found management platform built with Next.js, featuring item discovery, claim management, student dashboards, and administrative moderation.
 
-## Features
+## Overview
 
-- Credentials registration, login, and logout using Auth.js.
-- `USER` and `ADMIN` roles with server-side authorization.
-- Public item search, type/category/status filters, pagination, and item details.
-- USER item create, edit, and delete with Cloudinary image storage.
-- Response rules for claims and found matches, including owner review and item resolution.
-- Student dashboard for posts, responses, and profile details.
-- Admin dashboard for live statistics, user account status, and item moderation.
-- Responsive layouts built with Tailwind CSS and shadcn/ui components.
+ReClaim provides a centralized platform for students to report lost items, share found belongings, and manage claims through a structured campus portal. It features role-based access control, item moderation, response management, and dedicated dashboards for students and administrators.
 
-## Technology
+## Key Features
 
-- Next.js App Router, React, TypeScript
-- MongoDB with Prisma ORM (the existing [`schema.prisma`](./prisma/schema.prisma) is the source of truth)
-- Auth.js Credentials, bcryptjs, Zod
-- TanStack React Query
-- Tailwind CSS v4, shadcn/ui, Base UI, Lucide
-- Cloudinary signed server-side image uploads
+- **Item Discovery** — Browse and search lost and found items with category, type, status filters, and pagination.
+- **Item Management** — Create, edit, and delete item posts with Cloudinary-powered image storage.
+- **Claims & Found Matches** — Submit responses to reported items, review claims, and manage found matches through an owner approval workflow.
+- **Student Dashboard** — Manage personal item posts, submitted responses, and profile information.
+- **Admin Dashboard** — Monitor platform statistics, manage user account status, and moderate item listings.
+- **Authentication & Authorization** — Secure credential-based authentication with role-based access control (Admin and User).
+- **Image Management** — Secure server-side Cloudinary uploads with image validation and cleanup.
+- **Responsive UI** — Mobile-friendly interface built with reusable components and modern UI patterns.
 
-> The existing Prisma datasource is MongoDB. PostgreSQL is not configured in this repository, so the schema was preserved rather than replaced.
+## Tech Stack
 
-## Setup
+| Category | Technologies |
+|---|---|
+| Frontend | Next.js App Router, React, TypeScript |
+| UI & Styling | Tailwind CSS v4, shadcn/ui, Base UI, Lucide |
+| State Management | TanStack React Query |
+| Backend | Next.js Route Handlers |
+| Database & ORM | MongoDB, Prisma ORM |
+| Authentication | Auth.js (Credentials), bcryptjs |
+| Validation | Zod |
+| Image Management | Cloudinary |
+| Deployment | Vercel |
 
-Use Node.js 20+ and pnpm.
+## Demo Access
 
-1. Install dependencies:
+**🔑 Login Page:** [ReClaim Login](#)
 
-   ```bash
-   pnpm install
-   ```
+**🔑 Admin Dashboard:** [Access Dashboard](#)
 
-2. Copy `.env.example` to `.env` if you do not already have an environment file. If you already have `.env`, preserve its existing database and Cloudinary values and add any missing variables:
-
-   ```env
-   DATABASE_URL="mongodb+srv://..."
-   AUTH_SECRET="<a random secret>"
-   CLOUDINARY_CLOUD_NAME=""
-   CLOUDINARY_API_KEY=""
-   CLOUDINARY_API_SECRET=""
-   CLOUDINARY_UPLOAD_FOLDER="reclaim/items"
-   ```
-
-   Generate an Auth.js secret with:
-
-   ```bash
-   openssl rand -base64 32
-   ```
-
-   `CLOUDINARY_UPLOAD_PRESET` is not required: the server uses signed uploads with `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET`. Keep all credentials server-side and never commit `.env`.
-
-3. Generate the Prisma client and apply the existing schema to MongoDB:
-
-   ```bash
-   pnpm db:generate
-   pnpm db:push
-   ```
-
-4. Optionally add demo users, items, and a pending claim:
-
-   Set `SEED_ADMIN_PASSWORD` and `SEED_USER_PASSWORD` in `.env`, then run:
-
-   ```bash
-   pnpm db:seed
-   ```
-
-   The seed script creates `demo.admin@reclaim.local` and `demo.student@reclaim.local` only when those accounts do not already exist. It does not reset existing users or passwords.
-
-5. Start the development server:
-
-   ```bash
-   pnpm dev
-   ```
-
-   Open [http://localhost:3000](http://localhost:3000).
-
-## MongoDB transactions
-
-Accepting a response and resolving an item are one Prisma transaction. MongoDB transactions require a replica set. MongoDB Atlas provides this; for local MongoDB, run a single-node replica set rather than a standalone server.
-
-## Image uploads
-
-- Item posts accept up to 3 images.
-- JPEG, PNG, and WEBP are accepted, with a 5 MB maximum per image.
-- The server checks MIME type, size, and file signature before upload.
-- Cloudinary `secure_url` values are saved in `Item.imageUrls`; image bytes are never stored in MongoDB.
-- Replaced and deleted images are removed from Cloudinary. If Cloudinary cleanup fails after a database change, the API reports a cleanup warning.
+| Role | Email | Password |
+|---|---|---|
+| Admin | `your-admin-email` | `your-admin-password` |
+| User | `your-user-email` | `your-user-password` |
 
 ## Architecture
 
+ReClaim follows a service-oriented architecture to separate UI components, data fetching, API handling, and business logic.
+
 ```text
-React components
-  → React Query hooks
-  → frontend API services
-  → Next.js Route Handlers
-  → backend services
-  → Prisma
-  → MongoDB
+React Components
+      ↓
+TanStack React Query
+      ↓
+Frontend API Services
+      ↓
+Next.js Route Handlers
+      ↓
+Backend Services
+      ↓
+Prisma ORM
+      ↓
+MongoDB
 ```
 
-UI components do not call Prisma or `fetch` directly. API handlers validate input and authenticate before calling backend services. Services enforce ownership and business rules. See [`docs/SRS.md`](./docs/SRS.md) and [`docs/diagrams.md`](./docs/diagrams.md) for requirements and diagrams.
+## Team Members
+| Full Name | Intake | ID |
+|---|---|---|
+| Md Asikuzzaman  | 45 | 20234203052 |
+| Md Emon Hosen   | 45 | 20234203065 |
+| Mahfuj Al Miron | 45 | 20234203089 |
 
-## Validation
 
-```bash
-pnpm exec tsc --noEmit
-pnpm lint
-pnpm build
-```
+## Getting Started
 
-The API uses the standard `{ success, message, data, meta }` success envelope and `{ success: false, message, error }` error envelope. Useful manual checks include:
+1. Clone the repository.
+2. Install dependencies using `pnpm install`.
+3. Configure the environment variables.
+4. Generate Prisma Client using `pnpm db:generate`.
+5. Apply the database schema using `pnpm db:push`.
+6. Start the development server using `pnpm dev`.
 
-- `GET /api/items` for public browsing; invalid filters return `422`.
-- `GET /api/admin` without a session returns `401`.
-- `POST /api/items` without a session returns `401`.
-- `POST /api/items` as an ADMIN returns `403`.
-- `GET /api/responses` without a session returns `401`.
-
-For the full demonstration checklist, see [`docs/SRS.md`](./docs/SRS.md).
+**Note:** MongoDB Atlas or a MongoDB replica set is required for transaction-based operations.
