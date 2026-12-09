@@ -39,8 +39,9 @@ ReClaim provides a centralized platform for students to report lost items, share
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `your-admin-email` | `your-admin-password` |
-| User | `your-user-email` | `your-user-password` |
+| Admin | `admin@gmail.com` | `admin1234` |
+| User 1 | `user1@gmail.com` | `user1234` |
+| User 2 | `user2@gmail.com` | `user1234` |
 
 ## Architecture
 
