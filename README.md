@@ -33,9 +33,9 @@ ReClaim provides a centralized platform for students to report lost items, share
 
 ## Demo Access
 
-**🔑 Login Page:** [ReClaim Login](#)
+**🔑 Login Page:** [https://campus-reclaim.vercel.app/login](#)
 
-**🔑 Admin Dashboard:** [Access Dashboard](#)
+**🔑 Admin Dashboard:** [https://campus-reclaim.vercel.app/admin](#)
 
 | Role | Email | Password |
 |---|---|---|
