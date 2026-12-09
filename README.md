@@ -2,6 +2,9 @@
 
 A modern university campus lost and found management platform built with Next.js, featuring item discovery, claim management, student dashboards, and administrative moderation.
 
+**Live Demo:** [ReClaim](https://campus-reclaim.vercel.app)
+
+
 ## Overview
 
 ReClaim provides a centralized platform for students to report lost items, share found belongings, and manage claims through a structured campus portal. It features role-based access control, item moderation, response management, and dedicated dashboards for students and administrators.
