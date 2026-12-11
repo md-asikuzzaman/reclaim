@@ -116,7 +116,7 @@ export function ResponseForm({
             <FormItem>
               <FormLabel>
                 {itemType === "FOUND"
-                  ? "Why do you believe this item is yours?"
+                  ? "Why do you believe this item is yours? (Also include your contact info)"
                   : "Where and when did you find it? (Also include your contact info)"}
               </FormLabel>
               <FormControl>
