@@ -61,7 +61,11 @@ export function ResponseForm({
   }
 
   if (status === "loading") {
-    return <p aria-live="polite" className="mt-4 text-sm text-slate-500">Checking your sign-in…</p>;
+    return (
+      <p aria-live="polite" className="mt-4 text-sm text-slate-500">
+        Checking your sign-in…
+      </p>
+    );
   }
 
   if (!session?.user?.id) {
@@ -69,7 +73,11 @@ export function ResponseForm({
       <Button
         className="mt-4"
         nativeButton={false}
-        render={<Link href={`/login?callbackUrl=${encodeURIComponent(`/items/${itemId}`)}`} />}
+        render={
+          <Link
+            href={`/login?callbackUrl=${encodeURIComponent(`/items/${itemId}`)}`}
+          />
+        }
       >
         {itemType === "FOUND" ? "Claim this item" : "I found this item"}
       </Button>
@@ -86,7 +94,10 @@ export function ResponseForm({
 
   if (sent) {
     return (
-      <p role="status" className="mt-4 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">
+      <p
+        role="status"
+        className="mt-4 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900"
+      >
         Your response was sent. The person who posted this item can review it.
       </p>
     );
@@ -94,17 +105,25 @@ export function ResponseForm({
 
   return (
     <Form {...form}>
-      <form className="mt-5 space-y-4" onSubmit={form.handleSubmit(handleSubmit)}>
+      <form
+        className="mt-5 space-y-4"
+        onSubmit={form.handleSubmit(handleSubmit)}
+      >
         <FormField
           control={form.control}
           name="message"
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {itemType === "FOUND" ? "Why do you believe this item is yours?" : "Where and when did you find it?"}
+                {itemType === "FOUND"
+                  ? "Why do you believe this item is yours?"
+                  : "Where and when did you find it? (Also include your contact info)"}
               </FormLabel>
               <FormControl>
-                <Textarea className="min-h-24 bg-white font-normal" {...field} />
+                <Textarea
+                  className="min-h-24 bg-white font-normal"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -127,13 +146,24 @@ export function ResponseForm({
             </FormItem>
           )}
         />
-        {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+          >
+            {error}
+          </p>
+        )}
         <Button
           className="h-10 px-4"
           disabled={mutation.isPending}
           type="submit"
         >
-          {mutation.isPending ? "Sending response..." : itemType === "FOUND" ? "Send claim" : "Send found match"}
+          {mutation.isPending
+            ? "Sending response..."
+            : itemType === "FOUND"
+              ? "Send claim"
+              : "Send found match"}
         </Button>
       </form>
     </Form>
